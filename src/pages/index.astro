@@ -1,6 +1,6 @@
 ---
 // Coming-soon homepage, shown while SITE.launched is false.
-// The full memoir lives at /draft/ until launch.
+// The full site lives at /draft/ until launch.
 import '../styles/global.css';
 import { SITE } from '../data/site';
 import { getChain } from '../data/chain';
@@ -8,11 +8,9 @@ import { getChain } from '../data/chain';
 const chain = await getChain();
 const height = chain.length; // the block being mined
 const prev = chain[chain.length - 1]?.hash ?? '0x00000000';
-// A chapter counts as written once its story no longer has the [YOUR STORY] placeholder.
-const written = chain.filter((b) => !(b.entry.body ?? '').includes('[YOUR STORY')).length;
 const total = chain.length;
 const title = 'Zain Tariq · The next block is being mined';
-const description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir, written one block at a time. Coming soon.';
+const description = 'Zain Tariq: builder, founder, early to Bitcoin. Founder of BlockDevLabs, in crypto since 2012. Profile coming soon.';
 ---
 <!doctype html>
 <html lang="en">
@@ -39,7 +37,7 @@ const description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir, w
         <div class="cs-left">
           <div class="cs-cmd">$ mine --block {height} --author zain<span class="cursor" aria-hidden="true"></span></div>
           <h1 class="cs-title">The next block<br />is being <span class="accent">mined.</span></h1>
-          <p class="cs-lede">I'm writing my life down, one chapter at a time. The chain goes live when the story is ready to be read.</p>
+          <p class="cs-lede">Founder of BlockDevLabs, building in crypto since 2012. My ventures, work and thinking on blockchain, all in one place. Going live soon.</p>
 
           <div class="cs-chain" role="img" aria-label={`${total} blocks confirmed, block ${height} being mined`}>
             {chain.map((b) => <div class="cs-blk">#{b.entry.data.height}</div>)}
@@ -53,7 +51,7 @@ const description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir, w
             <button type="submit" id="notify-btn">Ping me when it lands</button>
             <p class="cs-error" id="notify-error" role="alert" hidden></p>
           </form>
-          <div class="cs-done" id="notify-done" role="status" hidden>› subscribed to block #{height}<br />› you'll hear from me when it's confirmed</div>
+          <div class="cs-done" id="notify-done" role="status" hidden>› subscribed to block #{height}<br />› you'll hear from me when it goes live</div>
         </div>
 
         <div class="miner" aria-hidden="true">
@@ -65,10 +63,6 @@ const description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir, w
             <div><span>attempts </span><b id="attempts">1,524,659</b></div>
           </div>
           <div class="miner-tries" id="tries"></div>
-          <div class="miner-progress">
-            <div class="miner-progress-label"><span>chapters written</span><span>{written} of {total}</span></div>
-            <div class="bar"><div style={`width:${Math.round((written / total) * 100)}%`}></div></div>
-          </div>
         </div>
       </main>
 

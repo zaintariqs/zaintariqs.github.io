@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { SITE } from '../data/site';
 
 interface Props { title?: string; description?: string; height?: number; noindex?: boolean }
-const { title = `${SITE.name} · My life, written one block at a time`, description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir written one block at a time.', height, noindex = !SITE.launched } = Astro.props;
+const { title = `${SITE.name} · Founder, BlockDevLabs`, description = 'Zain Tariq: builder, founder, early to Bitcoin. Founder of BlockDevLabs, in crypto since 2012.', height, noindex = !SITE.launched } = Astro.props;
 const home = SITE.launched ? '/' : '/draft/';
 ---
 <!doctype html>
