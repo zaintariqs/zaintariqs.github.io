@@ -1,123 +1,162 @@
 ---
-import Base from '../layouts/Base.astro';
-import { SITE, MEMPOOL } from '../data/site';
+// Coming-soon homepage, shown while SITE.launched is false.
+// The full memoir lives at /draft/ until launch.
+import '../styles/global.css';
+import { SITE } from '../data/site';
 import { getChain } from '../data/chain';
 
 const chain = await getChain();
-const head = chain.length - 1;
+const height = chain.length; // the block being mined
+const prev = chain[chain.length - 1]?.hash ?? '0x00000000';
+// A chapter counts as written once its story no longer has the [YOUR STORY] placeholder.
+const written = chain.filter((b) => !(b.entry.body ?? '').includes('[YOUR STORY')).length;
+const total = chain.length;
+const title = 'Zain Tariq · The next block is being mined';
+const description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir, written one block at a time. Coming soon.';
 ---
-<Base height={head}>
-  <section class="hero">
-    <div class="hero-main">
-      <pre class="terminal" id="terminal" data-script={JSON.stringify(SITE.terminal.join('\n'))}><span id="typed">{SITE.terminal.join('\n')}</span><span class="cursor" aria-hidden="true"></span></pre>
-      <h1>My life, written<br />one block at a time.</h1>
-    </div>
-    <!-- To add your portrait: put portrait.jpg in /public and replace this div with
-         <div class="portrait"><img src="/portrait.jpg" alt="Zain Tariq" /></div> -->
-    <div class="portrait" aria-hidden="true">portrait.jpg</div>
-  </section>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrap cs">
+      <nav class="nav">
+        <span class="brand">zaintariqs<span class="accent">.com</span></span>
+        <span class="muted">height {height - 1} · mining #{height}</span>
+      </nav>
 
-  <section id="chain">
-    <div class="section-label"><span>THE CHAIN · click a block to inspect it</span><span>genesis → head</span></div>
-    <div class="chain-scroll">
-      <div class="chain">
-        {chain.map((b, i) => (
-          <>
-            <button type="button" class="blk" data-block={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`exp-${i}`}>
-              <span class="blk-meta">#{b.entry.data.height} · {b.entry.data.year}</span>
-              <span class="blk-title">{b.entry.data.title}</span>
-              <span class="blk-hash">{b.hash}</span>
-            </button>
-            {i < head && <div class="link" aria-hidden="true"></div>}
-          </>
-        ))}
-      </div>
-    </div>
+      <main class="cs-main">
+        <div class="cs-left">
+          <div class="cs-cmd">$ mine --block {height} --author zain<span class="cursor" aria-hidden="true"></span></div>
+          <h1 class="cs-title">The next block<br />is being <span class="accent">mined.</span></h1>
+          <p class="cs-lede">I'm writing my life down, one chapter at a time. The chain goes live when the story is ready to be read.</p>
 
-    {chain.map((b, i) => (
-      <div class="explorer" id={`exp-${i}`} hidden={i !== 0}>
-        <div class="exp-meta">
-          <div><span>height </span>{b.entry.data.height}</div>
-          <div><span>timestamp </span>{b.entry.data.span}</div>
-          <div><span>location </span>{b.entry.data.location}</div>
-          <div><span>hash </span>{b.hash}</div>
-          <div><span>prev </span>{b.prev}</div>
+          <div class="cs-chain" role="img" aria-label={`${total} blocks confirmed, block ${height} being mined`}>
+            {chain.map((b) => <div class="cs-blk">#{b.entry.data.height}</div>)}
+            <div class="cs-blk cs-pending">#{height}</div>
+          </div>
+
+          <form class="cs-form" id="notify" data-t={SITE.notifyTarget} novalidate>
+            <label for="notify-email" class="sr-only">Your email</label>
+            <input id="notify-email" name="email" type="email" required autocomplete="email" placeholder="your@email.com" />
+            <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+            <button type="submit" id="notify-btn">Ping me when it lands</button>
+            <p class="cs-error" id="notify-error" role="alert" hidden></p>
+          </form>
+          <div class="cs-done" id="notify-done" role="status" hidden>› subscribed to block #{height}<br />› you'll hear from me when it's confirmed</div>
         </div>
-        <div class="exp-body">
-          <h2>{b.entry.data.title}</h2>
-          <p>{b.entry.data.summary}</p>
-          <div class="lesson">lesson › {b.entry.data.lesson}</div>
-          <a class="read-more" href={`/chain/${b.slug}/`}>Read the full block →</a>
+
+        <div class="miner" aria-hidden="true">
+          <div class="miner-head"><span>MINER · block #{height}</span><span class="accent">● live</span></div>
+          <div class="miner-stats">
+            <div><span>prev     </span>{prev}</div>
+            <div><span>target   </span>0x0000ffff</div>
+            <div><span>nonce    </span><b id="nonce">41,207</b></div>
+            <div><span>attempts </span><b id="attempts">1,524,659</b></div>
+          </div>
+          <div class="miner-tries" id="tries"></div>
+          <div class="miner-progress">
+            <div class="miner-progress-label"><span>chapters written</span><span>{written} of {total}</span></div>
+            <div class="bar"><div style={`width:${Math.round((written / total) * 100)}%`}></div></div>
+          </div>
         </div>
-      </div>
-    ))}
-  </section>
+      </main>
 
-  <section class="mempool" id="mempool">
-    <div class="mempool-intro">
-      <div class="mono muted" style="font-size:13px">MEMPOOL</div>
-      <h2>Not confirmed yet.</h2>
-      <p>What I'm working on right now. Some of it will make the next block.</p>
+      <footer class="foot">
+        <span>meanwhile · {SITE.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</span>
+        <span>{SITE.domain}</span>
+      </footer>
     </div>
-    <ul class="tx-list">
-      {MEMPOOL.map((tx) => <li><span>{tx}</span><span class="pending">pending</span></li>)}
-    </ul>
-  </section>
 
-  <section class="msg" id="msg">
-    <h2>Write to my chain.</h2>
-    {SITE.email ? (
-      <form class="msg-form" id="msg-form" data-email={SITE.email}>
-        <label for="msg-input" class="sr-only">Your message</label>
-        <input id="msg-input" name="message" type="text" required placeholder="Say hello, pitch an idea, ask a question" />
-        <button type="submit">Sign and send</button>
-      </form>
-      <div class="msg-done" id="msg-done" hidden>› message signed<br />› opening your email app<br />› I'll reply from {SITE.email}</div>
-    ) : (
-      <p class="mono muted">Contact address coming soon.</p>
-    )}
-  </section>
-</Base>
+    <script>
+      // Miner animation: decorative only. Off when the visitor prefers reduced motion.
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const nonceEl = document.getElementById('nonce')!;
+      const attEl = document.getElementById('attempts')!;
+      const tries = document.getElementById('tries')!;
+      let nonce = 41207;
+      const hex = () => '0x' + Array.from({ length: 8 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+      const lines: string[] = Array.from({ length: 6 }, hex);
+      const draw = () => {
+        tries.replaceChildren(...lines.map((h, i) => {
+          const d = document.createElement('div');
+          d.textContent = `try ${h}  ✗`;
+          if (i === 0) d.className = 'fresh';
+          return d;
+        }));
+        nonceEl.textContent = nonce.toLocaleString('en-US');
+        attEl.textContent = (nonce * 37).toLocaleString('en-US');
+      };
+      draw();
+      let iv: number | undefined;
+      const start = () => {
+        if (iv) return;
+        iv = window.setInterval(() => {
+          lines.unshift(hex());
+          lines.length = 6;
+          nonce += 1 + Math.floor(Math.random() * 40);
+          draw();
+        }, 140);
+      };
+      const stop = () => { window.clearInterval(iv); iv = undefined; };
+      const sync = () => (motion.matches ? stop() : start());
+      motion.addEventListener('change', sync);
+      sync();
 
-<script>
-  // Terminal typing. Skipped when the visitor prefers reduced motion.
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const term = document.getElementById('terminal');
-  const typed = document.getElementById('typed');
-  if (term && typed && !reduce) {
-    const text: string = JSON.parse(term.dataset.script || '""');
-    let n = 0;
-    typed.textContent = '';
-    const iv = window.setInterval(() => {
-      n++;
-      typed.textContent = text.slice(0, n);
-      if (n >= text.length) window.clearInterval(iv);
-    }, 38);
-  }
-
-  // Block explorer: show the clicked block's panel.
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.blk'));
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const i = btn.dataset.block;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      document.querySelectorAll<HTMLElement>('.explorer').forEach((p) => {
-        const show = p.id === `exp-${i}`;
-        p.hidden = !show;
-        p.classList.toggle('in', show);
+      // Sign-up form: posts the email to FormSubmit, which forwards it by email.
+      const form = document.getElementById('notify') as HTMLFormElement;
+      const btn = document.getElementById('notify-btn') as HTMLButtonElement;
+      const err = document.getElementById('notify-error')!;
+      const done = document.getElementById('notify-done')!;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = form.elements.namedItem('email') as HTMLInputElement;
+        const honey = form.elements.namedItem('_honey') as HTMLInputElement;
+        err.hidden = true;
+        if (!input.value || !input.checkValidity()) {
+          err.textContent = 'That email address doesn\u2019t look right.';
+          err.hidden = false;
+          input.focus();
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Broadcasting…';
+        try {
+          const t = form.dataset.t || '';
+          const target = t.includes('@') || /^[a-f0-9]{20,}$/i.test(t) ? t : atob(t);
+          const res = await fetch(`https://formsubmit.co/ajax/${target}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              email: input.value,
+              _honey: honey.value,
+              _subject: 'New sign-up on zaintariqs.com',
+              _template: 'table',
+              _captcha: 'false',
+              source: 'zaintariqs.com coming-soon page',
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || 'failed');
+          form.hidden = true;
+          done.hidden = false;
+        } catch {
+          err.textContent = 'Couldn\u2019t send that just now. Please try again in a minute.';
+          err.hidden = false;
+          btn.disabled = false;
+          btn.textContent = 'Ping me when it lands';
+        }
       });
-    });
-  });
-
-  // Contact: opens the visitor's email app with their message.
-  const form = document.getElementById('msg-form') as HTMLFormElement | null;
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('msg-input') as HTMLInputElement;
-    const email = form.dataset.email;
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent('Hello from zaintariqs.com')}&body=${encodeURIComponent(input.value)}`;
-    form.hidden = true;
-    const done = document.getElementById('msg-done');
-    if (done) done.hidden = false;
-  });
-</script>
+    </script>
+  </body>
+</html>

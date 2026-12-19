@@ -107,3 +107,33 @@ a:hover { color: var(--accent); }
   .cursor, .pending, .explorer.in { animation: none; }
   .blk { transition: none; }
 }
+
+/* Coming-soon page */
+.cs { min-height: 100vh; display: flex; flex-direction: column; }
+.cs-main { flex: 1; display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding: 72px 0; }
+.cs-left { flex: 999 1 560px; min-width: 0; }
+.cs-cmd { font-family: var(--mono); font-size: 18px; color: var(--muted); margin-bottom: 28px; }
+.cs-title { margin: 0; font-size: clamp(52px, 7.5vw, 104px); line-height: .92; font-weight: 700; letter-spacing: -.04em; }
+.cs-lede { margin: 28px 0 0; font-size: 20px; line-height: 1.55; color: #d6d3cb; max-width: 560px; }
+.cs-chain { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+.cs-blk { width: 44px; height: 44px; border-radius: 3px; border: 1.5px solid var(--line-2); background: var(--panel); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.cs-pending { border-color: var(--accent); background: #1a1210; color: var(--accent); animation: pend 1.6s ease-in-out infinite; }
+@keyframes pend { 50% { border-color: #5a2a1e; background: #140d0b; } }
+.cs-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 44px; max-width: 560px; }
+.cs-form input[type=email] { flex: 999 1 260px; min-width: 0; min-height: 54px; background: #141416; border: 1.5px solid var(--line-2); color: var(--text); padding: 0 16px; font: inherit; font-size: 16px; }
+.cs-form button { flex: 1 1 160px; min-height: 54px; border: 0; background: var(--accent); color: var(--bg); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+.cs-form button:disabled { opacity: .7; cursor: progress; }
+.cs-error { flex-basis: 100%; margin: 4px 0 0; font-family: var(--mono); font-size: 13px; color: #ff8a6b; }
+.cs-done { margin-top: 44px; max-width: 560px; font-family: var(--mono); font-size: 15px; line-height: 1.8; border: 1.5px solid var(--accent); padding: 16px 20px; animation: detIn .45s ease-out both; }
+.miner { flex: 1 1 400px; min-width: 0; border: 1.5px solid var(--line); border-radius: 4px; background: #0e0e10; }
+.miner-head { display: flex; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.miner-stats { padding: 20px; font-family: var(--mono); font-size: 14px; line-height: 2; white-space: pre; overflow: hidden; }
+.miner-stats span { color: var(--dim); }
+.miner-stats b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.miner-tries { padding: 0 20px 20px; font-family: var(--mono); font-size: 13px; line-height: 1.9; color: #6f6c66; height: 170px; overflow: hidden; white-space: pre; }
+.miner-tries .fresh { color: #d6d3cb; }
+.miner-progress { border-top: 1px solid var(--line); padding: 18px 20px; }
+.miner-progress-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.bar { height: 6px; background: #1c1c20; border-radius: 3px; overflow: hidden; }
+.bar div { height: 6px; background: var(--accent); border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .cs-pending, .cs-done { animation: none; } }

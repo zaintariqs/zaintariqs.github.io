@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getChain } from '../../data/chain';
+import { SITE } from '../../data/site';
 
 export async function getStaticPaths() {
   const chain = await getChain();
@@ -29,8 +30,8 @@ const d = b.entry.data;
       <div class="prose"><Content /></div>
       <div class="lesson">lesson › {d.lesson}</div>
       <nav class="block-nav">
-        {prevBlock ? <a href={`/chain/${prevBlock.slug}/`}>← #{prevBlock.entry.data.height} {prevBlock.entry.data.title}</a> : <a href="/#chain">← the chain</a>}
-        {nextBlock ? <a href={`/chain/${nextBlock.slug}/`}>#{nextBlock.entry.data.height} {nextBlock.entry.data.title} →</a> : <a href="/#mempool">the mempool →</a>}
+        {prevBlock ? <a href={`/chain/${prevBlock.slug}/`}>← #{prevBlock.entry.data.height} {prevBlock.entry.data.title}</a> : <a href={SITE.launched ? '/#chain' : '/draft/#chain'}>← the chain</a>}
+        {nextBlock ? <a href={`/chain/${nextBlock.slug}/`}>#{nextBlock.entry.data.height} {nextBlock.entry.data.title} →</a> : <a href={SITE.launched ? '/#mempool' : '/draft/#mempool'}>the mempool →</a>}
       </nav>
     </article>
   </section>
