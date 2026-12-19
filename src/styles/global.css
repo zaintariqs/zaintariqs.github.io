@@ -137,3 +137,6 @@ a:hover { color: var(--accent); }
 .bar { height: 6px; background: #1c1c20; border-radius: 3px; overflow: hidden; }
 .bar div { height: 6px; background: var(--accent); border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { .cs-pending, .cs-done { animation: none; } }
+
+/* Make sure hidden elements stay hidden even when a class sets display. */
+[hidden] { display: none !important; }
