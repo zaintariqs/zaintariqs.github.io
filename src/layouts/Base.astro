@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props { title?: string; description?: string; height?: number }
+const { title = `${SITE.name} · My life, written one block at a time`, description = 'Zain Tariq: builder, founder, early to Bitcoin. A memoir written one block at a time.', height } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="nav">
+        <a href="/" class="brand">zaintariqs<span class="accent">.com</span></a>
+        <div class="nav-links">
+          <a href="/#chain">/chain</a>
+          <a href="/#mempool">/now</a>
+          <a href="/#msg">/contact</a>
+        </div>
+        <span class="muted">height {height ?? '…'} · synced</span>
+      </nav>
+      <slot />
+      <footer class="foot">
+        <span>{SITE.domain}</span>
+        <span>founder · {SITE.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</span>
+      </footer>
+    </div>
+  </body>
+</html>

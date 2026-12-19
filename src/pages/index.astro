@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, MEMPOOL } from '../data/site';
+import { getChain } from '../data/chain';
+
+const chain = await getChain();
+const head = chain.length - 1;
+---
+<Base height={head}>
+  <section class="hero">
+    <div class="hero-main">
+      <pre class="terminal" id="terminal" data-script={JSON.stringify(SITE.terminal.join('\n'))}><span id="typed">{SITE.terminal.join('\n')}</span><span class="cursor" aria-hidden="true"></span></pre>
+      <h1>My life, written<br />one block at a time.</h1>
+    </div>
+    <!-- To add your portrait: put portrait.jpg in /public and replace this div with
+         <div class="portrait"><img src="/portrait.jpg" alt="Zain Tariq" /></div> -->
+    <div class="portrait" aria-hidden="true">portrait.jpg</div>
+  </section>
+
+  <section id="chain">
+    <div class="section-label"><span>THE CHAIN · click a block to inspect it</span><span>genesis → head</span></div>
+    <div class="chain-scroll">
+      <div class="chain">
+        {chain.map((b, i) => (
+          <>
+            <button type="button" class="blk" data-block={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`exp-${i}`}>
+              <span class="blk-meta">#{b.entry.data.height} · {b.entry.data.year}</span>
+              <span class="blk-title">{b.entry.data.title}</span>
+              <span class="blk-hash">{b.hash}</span>
+            </button>
+            {i < head && <div class="link" aria-hidden="true"></div>}
+          </>
+        ))}
+      </div>
+    </div>
+
+    {chain.map((b, i) => (
+      <div class="explorer" id={`exp-${i}`} hidden={i !== 0}>
+        <div class="exp-meta">
+          <div><span>height </span>{b.entry.data.height}</div>
+          <div><span>timestamp </span>{b.entry.data.span}</div>
+          <div><span>location </span>{b.entry.data.location}</div>
+          <div><span>hash </span>{b.hash}</div>
+          <div><span>prev </span>{b.prev}</div>
+        </div>
+        <div class="exp-body">
+          <h2>{b.entry.data.title}</h2>
+          <p>{b.entry.data.summary}</p>
+          <div class="lesson">lesson › {b.entry.data.lesson}</div>
+          <a class="read-more" href={`/chain/${b.slug}/`}>Read the full block →</a>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="mempool" id="mempool">
+    <div class="mempool-intro">
+      <div class="mono muted" style="font-size:13px">MEMPOOL</div>
+      <h2>Not confirmed yet.</h2>
+      <p>What I'm working on right now. Some of it will make the next block.</p>
+    </div>
+    <ul class="tx-list">
+      {MEMPOOL.map((tx) => <li><span>{tx}</span><span class="pending">pending</span></li>)}
+    </ul>
+  </section>
+
+  <section class="msg" id="msg">
+    <h2>Write to my chain.</h2>
+    {SITE.email ? (
+      <form class="msg-form" id="msg-form" data-email={SITE.email}>
+        <label for="msg-input" class="sr-only">Your message</label>
+        <input id="msg-input" name="message" type="text" required placeholder="Say hello, pitch an idea, ask a question" />
+        <button type="submit">Sign and send</button>
+      </form>
+      <div class="msg-done" id="msg-done" hidden>› message signed<br />› opening your email app<br />› I'll reply from {SITE.email}</div>
+    ) : (
+      <p class="mono muted">Contact address coming soon.</p>
+    )}
+  </section>
+</Base>
+
+<script>
+  // Terminal typing. Skipped when the visitor prefers reduced motion.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const term = document.getElementById('terminal');
+  const typed = document.getElementById('typed');
+  if (term && typed && !reduce) {
+    const text: string = JSON.parse(term.dataset.script || '""');
+    let n = 0;
+    typed.textContent = '';
+    const iv = window.setInterval(() => {
+      n++;
+      typed.textContent = text.slice(0, n);
+      if (n >= text.length) window.clearInterval(iv);
+    }, 38);
+  }
+
+  // Block explorer: show the clicked block's panel.
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.blk'));
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const i = btn.dataset.block;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      document.querySelectorAll<HTMLElement>('.explorer').forEach((p) => {
+        const show = p.id === `exp-${i}`;
+        p.hidden = !show;
+        p.classList.toggle('in', show);
+      });
+    });
+  });
+
+  // Contact: opens the visitor's email app with their message.
+  const form = document.getElementById('msg-form') as HTMLFormElement | null;
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('msg-input') as HTMLInputElement;
+    const email = form.dataset.email;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent('Hello from zaintariqs.com')}&body=${encodeURIComponent(input.value)}`;
+    form.hidden = true;
+    const done = document.getElementById('msg-done');
+    if (done) done.hidden = false;
+  });
+</script>

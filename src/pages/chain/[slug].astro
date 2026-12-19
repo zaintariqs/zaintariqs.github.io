@@ -1,0 +1,37 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getChain } from '../../data/chain';
+
+export async function getStaticPaths() {
+  const chain = await getChain();
+  return chain.map((b, i) => ({
+    params: { slug: b.slug },
+    props: { b, prevBlock: chain[i - 1] ?? null, nextBlock: chain[i + 1] ?? null, head: chain.length - 1 },
+  }));
+}
+
+const { b, prevBlock, nextBlock, head } = Astro.props;
+const { Content } = await render(b.entry);
+const d = b.entry.data;
+---
+<Base title={`${d.title} · Zain Tariq`} description={d.summary} height={head}>
+  <section class="block-page">
+    <aside>
+      <div><span>block </span>#{d.height}</div>
+      <div><span>timestamp </span>{d.span}</div>
+      <div><span>location </span>{d.location}</div>
+      <div><span>hash </span>{b.hash}</div>
+      <div><span>prev </span>{b.prev}</div>
+    </aside>
+    <article>
+      <h1>{d.title}</h1>
+      <div class="prose"><Content /></div>
+      <div class="lesson">lesson › {d.lesson}</div>
+      <nav class="block-nav">
+        {prevBlock ? <a href={`/chain/${prevBlock.slug}/`}>← #{prevBlock.entry.data.height} {prevBlock.entry.data.title}</a> : <a href="/#chain">← the chain</a>}
+        {nextBlock ? <a href={`/chain/${nextBlock.slug}/`}>#{nextBlock.entry.data.height} {nextBlock.entry.data.title} →</a> : <a href="/#mempool">the mempool →</a>}
+      </nav>
+    </article>
+  </section>
+</Base>
