@@ -9,9 +9,9 @@ export const SITE = {
   // Set to true (and swap the two index pages) when the memoir launches.
   launched: false,
   // Where the coming-soon sign-up form sends each email (via FormSubmit).
-  // Base64-encoded so the address never appears as plain text in the page.
-  // Once FormSubmit is activated, replace this with its random alias.
-  notifyTarget: 'dGFyaXFzemFpbkBnbWFpbC5jb20=',
+  // FormSubmit's private alias for the form. It forwards sign-ups to the
+  // inbox chosen at activation, without the address appearing anywhere here.
+  notifyTarget: '757431fa8560454bb9a028cd6a4236ba',
   terminal: [
     '$ whoami',
     'zain tariq: builder, founder, early to bitcoin',
