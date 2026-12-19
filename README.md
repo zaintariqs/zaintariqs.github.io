@@ -18,4 +18,4 @@ npm run dev
 
 ## Custom domain
 
-When zaintariqs.com is ready: add it under Settings → Pages → Custom domain, and change `site` in `astro.config.mjs`.
+The site is set up for zaintariqs.com (see `public/CNAME` and `site` in `astro.config.mjs`). The domain itself is configured under Settings → Pages → Custom domain.
